@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      One row per order with status, stage timings, money and the vendor commission
+      rate that applied when the order was placed. Incremental, with a lookback window
+      for late-arriving events.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: order_status
+        data_tests:
+          - accepted_values: {arguments: {values: ['delivered', 'cancelled', 'in_progress']}}
+      - name: commission_rate
+        description: Taken from dim_vendor_history for the moment the order was created.
+        data_tests: [not_null]
+      - name: gross_order_value
+        data_tests: [not_null]
+      - name: vendor_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_vendors'), field: vendor_id}}
+
+  - name: dim_vendor_history
+    description: SCD2 history of vendor commission rate, status and category, rebuilt from daily exports.
+    columns:
+      - name: vendor_version_key
+        data_tests: [unique, not_null]
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['vendor_id', 'valid_from']}
+
+  - name: dim_vendors
+    columns:
+      - name: vendor_id
+        data_tests: [unique, not_null]
+
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: agg_daily_area_performance
+    description: Daily operations scorecard by area, used by the operations dashboard.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['order_date', 'delivery_area']}
+
+  - name: agg_daily_vendor_performance
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['order_date', 'vendor_id']}
+
+  - name: agg_daily_rider_performance
+    data_tests:
+      - unique_combination:
+          arguments: {columns: ['order_date', 'rider_id']}
+
+exposures:
+  - name: operations_dashboard
+    type: dashboard
+    maturity: medium
+    description: Daily operations dashboard (Metabase / Power BI) for delivery speed, on-time rate and cancellations by area.
+    depends_on:
+      - ref('agg_daily_area_performance')
+      - ref('agg_daily_rider_performance')
+    owner:
+      name: Data Engineering

@@ -1,0 +1,13 @@
+# Connection settings come from environment variables, so no secrets live in the repo.
+delivery:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: "{{ env_var('PGPORT', '5432') | int }}"
+      user: "{{ env_var('PGUSER', 'postgres') }}"
+      password: "{{ env_var('PGPASSWORD', '') }}"
+      dbname: "{{ env_var('PGDATABASE', 'delivery') }}"
+      schema: analytics
+      threads: 4

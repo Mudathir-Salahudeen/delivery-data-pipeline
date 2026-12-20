@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Daily landing files loaded as text by ingestion/load_raw.py. One row per record per batch date.
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 26, period: hour}
+      error_after: {count: 50, period: hour}
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_events
+        description: Order lifecycle events from the apps. Can contain duplicates and late arrivals.
+      - name: payments
+      - name: vendors
+        description: Full vendor list exported every day.
+      - name: customers
+        description: New customer sign-ups for each day.
+      - name: riders

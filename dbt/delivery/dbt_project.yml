@@ -1,0 +1,29 @@
+name: delivery
+version: "1.0.0"
+config-version: 2
+profile: delivery
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+vars:
+  # Late events (e.g. a delivered event that syncs the next day) are picked up by
+  # reprocessing this many days of orders on every incremental run.
+  lookback_days: 3
+
+models:
+  delivery:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+
+flags:
+  send_anonymous_usage_stats: false
